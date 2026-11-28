@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{# Organiza a criação da conta por etapas e mantém os campos dos dois tipos de perfil no mesmo formulário. #}
 {% load static %}
 
 {% block page_head %}
@@ -16,6 +17,7 @@
 <main class="wizard-page">
   <section class="wizard-shell" aria-label="Cadastro guiado">
 
+    {# As etapas fazem parte do mesmo formulário para enviar os dados em um único POST. #}
     <form class="wizard-form register-form"
           method="post"
           enctype="multipart/form-data"
@@ -118,6 +120,7 @@
       <!-- ===================================================================
            ETAPA 2 — Sua conta (02A e 02P do Figma)
            =================================================================== -->
+      {# O script usa data-wizard-step para localizar a etapa e alternar o atributo hidden. #}
       <section class="wizard-step" data-wizard-step="2" aria-labelledby="step2Title" hidden>
         <header class="wizard-header">
           <h1 class="wizard-title" id="step2Title">Vamos começar pelo básico.</h1>

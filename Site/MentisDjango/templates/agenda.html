@@ -1,4 +1,5 @@
 {% extends "area_estudante.html" %}
+{# Organiza as aulas do estudante autenticado no calendário mensal e na lista do dia selecionado. #}
 
 {% block title %}Agenda · Mentis{% endblock %}
 
@@ -15,6 +16,7 @@
 
   <div class="agenda-layout">
     <section class="calendar" aria-label="Calendário de aulas">
+      {# Os links alteram o mês pela URL, e o servidor monta o calendário para o mês solicitado. #}
       <header class="calendar-toolbar">
         <h2>{{ mes|date:"F Y"|capfirst }}</h2>
         <div>
@@ -55,12 +57,13 @@
       </footer>
     </section>
 
+    {# A lista usa o dia selecionado no calendário para mostrar os compromissos correspondentes. #}
     <section class="day-schedule" aria-label="Aulas do dia">
       <h2>{{ dia|date:"d \d\e F" }}</h2>
       <p class="quiet">{{ dia|date:"l"|capfirst }}</p>
 
       {% for aula in aulas_dia %}
-        <article class="lesson">
+        <article class="lesson" id="aula-{{ aula.pk }}">
           <div class="lesson-time">
             <strong>{{ aula.data_hora|date:"H:i" }}</strong>
             <span>{{ aula.duracao_min }} min</span>
@@ -70,6 +73,34 @@
             <h3>{{ aula.disciplina.nome }}</h3>
             <p>{{ aula.professor.usuario.nome }}</p>
             <p class="quiet">{{ aula.modalidade }}</p>
+            {% if aula.status == 'CONFIRMADA' %}
+              <a class="text-button" href="{% url 'aula_calendario' aula.pk %}">Adicionar ao calendário</a>
+            {% endif %}
+            {# Botão de cancelar: só para aulas agendadas ou confirmadas que ainda não aconteceram #}
+            {% now "Y-m-d H:i" as agora %}
+            {% if aula.status == 'AGENDADA' or aula.status == 'CONFIRMADA' %}
+              {% if aula.data_hora|date:"Y-m-d H:i" > agora %}
+                <form method="post" action="{% url 'cancelar_aula' aula.pk %}" onsubmit="return confirm('Tem certeza que quer cancelar esta aula?')">
+                  {% csrf_token %}
+                  <button class="text-button" type="submit" style="color: var(--danger, #a32435)">Cancelar aula</button>
+                </form>
+              {% endif %}
+            {% endif %}
+            {% if aula.avaliacao %}
+              <p class="quiet">Sua avaliação: {{ aula.avaliacao.nota }}/5</p>
+              <p>{{ aula.avaliacao.comentario }}</p>
+            {% elif aula.form_avaliacao %}
+              <details class="lesson-review"{% if aula.form_avaliacao.errors %} open{% endif %}>
+                <summary>Avaliar aula</summary>
+                <form method="post" action="{% url 'agenda_aluno' %}?mes={{ mes|date:'Y-m-d' }}&amp;dia={{ dia|date:'Y-m-d' }}#aula-{{ aula.pk }}">
+                  {% csrf_token %}
+                  <input type="hidden" name="aula_id" value="{{ aula.pk }}">
+                  {{ aula.form_avaliacao.as_p }}
+                  <p class="quiet">A nota e o comentário aparecem no perfil do professor.</p>
+                  <button class="text-button" type="submit">Publicar avaliação</button>
+                </form>
+              </details>
+            {% endif %}
             <form method="post" action="{% url 'mensagens_aluno' %}">
               {% csrf_token %}
               <input type="hidden" name="acao" value="nova">

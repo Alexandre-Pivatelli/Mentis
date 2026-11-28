@@ -1,3 +1,4 @@
+/* Estiliza os cartões de assinatura e os estados de pagamento e acesso aos materiais. */
 /* Página de assinatura de materiais. Usa os tokens do tema.css. */
 
 .as-page {
@@ -81,8 +82,31 @@
 .as-bloqueado { font-size: .8rem; color: var(--secondary, #645a70); white-space: nowrap; }
 .as-vazio { color: var(--secondary, #645a70); }
 
+/* Aplica as regras deste bloco somente quando a janela está dentro da largura indicada. */
 @media (max-width: 600px) {
   .as-container { width: calc(100% - 40px); }
   .as-hero, .as-card { padding: 22px; }
   .as-lista li { flex-direction: column; align-items: flex-start; }
 }
+/* ========== CANCELAR ASSINATURA (Sprint 10) ========== */
+.as-botao--secundario {
+  background: transparent; color: var(--danger, #a42536);
+  border: 1px solid currentColor;
+}
+.as-botao--secundario:hover { background: var(--danger-bg, #fceef0); transform: none; }
+.as-botao--perigo { background: var(--danger, #a42536); }
+.as-botao--perigo:hover { background: #7f1c2a; }
+
+.as-cancelar { margin-top: 16px; }
+.as-cancelar > summary { list-style: none; width: fit-content; }
+.as-cancelar > summary::-webkit-details-marker { display: none; }
+.as-cancelar[open] > summary { display: none; }
+
+.as-cancelar__caixa {
+  display: grid; gap: 8px; padding: 18px 20px;
+  border: 1px solid var(--danger, #a42536); border-radius: 14px;
+  background: var(--danger-bg, #fceef0);
+}
+.as-cancelar__titulo { font-weight: 700; color: var(--danger, #a42536); }
+.as-cancelar__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 6px; }
+.as-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent, #6430d8); font-weight: 500; }

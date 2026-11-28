@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{# Mostra o perfil público, os materiais e os horários que levam ao formulário de agendamento. #}
 {% load static %}
 
 {% block page_head %}
@@ -10,6 +11,7 @@
   <link rel="stylesheet" href="{% static 'css/professor.css' %}">
   <link rel="stylesheet" href="{% static 'css/dados.css' %}">
   <link rel="stylesheet" href="{% static 'css/fotos_perfil.css' %}?v=3">
+  <link rel="stylesheet" href="{% static 'css/horarios_perfil.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -75,6 +77,7 @@
 
           {% if request.user.aluno %}
             <form method="post" action="{% url 'mensagens_aluno' %}">
+              {# O token permite que o Django verifique se o POST partiu de um formulário autorizado. #}
               {% csrf_token %}
               <input type="hidden" name="acao" value="nova">
               <input type="hidden" name="professor" value="{{ professor.pk }}">
@@ -84,7 +87,10 @@
 
           <p class="book__label">Valor por hora · {{ professor.modalidade }}</p>
           <p class="book__price">R$ {{ professor.valor_hora|floatformat:2 }}</p>
-          <a class="btn btn--primary btn--block" href="{% url 'agendar_aula' professor.pk %}">Agendar aula</a>
+          {# Só estudantes e visitantes agendam aula; professores não veem o botão. #}
+          {% if not request.user.professor %}
+            <a class="btn btn--primary btn--block" href="{% url 'agendar_aula' professor.pk %}">Agendar aula</a>
+          {% endif %}
         </div>
       </div>
     </section>
@@ -111,19 +117,22 @@
                   <p>{{ material.descricao }}</p>
                 {% endif %}
                 <div class="material__foot">
-                  {% if material.url %}
+                  {% if tem_acesso_materiais and material.url %}
                     <a href="{{ material.url }}" target="_blank" rel="noopener noreferrer">Abrir material</a>
+                  {% elif not tem_acesso_materiais %}
+                    <a href="{% url 'assinatura_professor' professor.pk %}">🔒 Assine para acessar</a>
                   {% endif %}
                   <span>{{ material.data_publicacao|date:"d/m/Y" }}</span>
                 </div>
               </article>
+            {# O Django usa este trecho quando a coleção do laço está vazia. #}
             {% empty %}
               <p>Nenhum material publicado.</p>
             {% endfor %}
           </div>
 
-          {% if not eh_dono %}
-            <a class="pf-botao" href="{% url 'assinatura_professor' professor.pk %}" target="_blank" rel="noopener">
+          {% if not eh_dono and not tem_acesso_materiais %}
+            <a class="pf-botao" href="{% url 'assinatura_professor' professor.pk %}">
               Assinar todos os materiais
             </a>
           {% endif %}
@@ -169,6 +178,9 @@
           <ul>
             {% for disponibilidade in disponibilidades %}
               <li>
+                <!-- Link para agendar com o dia e a hora já preenchidos (professores só veem o horário) -->
+                {% if request.user.professor %}<div class="horario-link">{% else %}
+                <a class="horario-link" href="{% url 'agendar_aula' professor.pk %}?dia={{ disponibilidade.dia_semana }}&hora={{ disponibilidade.hora_inicio|time:'H:i' }}">{% endif %}
                 <span>
                   {% if disponibilidade.dia_semana == 0 %}Segunda-feira
                   {% elif disponibilidade.dia_semana == 1 %}Terça-feira
@@ -179,6 +191,7 @@
                   {% else %}Domingo{% endif %}
                 </span>
                 <strong>{{ disponibilidade.hora_inicio|time:"H:i" }}–{{ disponibilidade.hora_fim|time:"H:i" }}</strong>
+                {% if request.user.professor %}</div>{% else %}</a>{% endif %}
               </li>
             {% empty %}
               <li>Sem horários informados.</li>
@@ -199,6 +212,7 @@
     <div class="wrap footer__in">
       <strong>Mentis</strong>
       <span>Aprenda com quem entende de verdade.</span>
+      {% include 'includes/redes_sociais.html' %}
     </div>
   </footer>
 {% endblock %}

@@ -1,3 +1,4 @@
+{# Exibe as avaliações públicas, os controles de rotação e o formulário de avaliação da conta autenticada. #}
 {% load aluno_extras %}
 
 <section class="site-reviews" id="avaliacoes" aria-labelledby="site-reviews-title">
@@ -17,6 +18,7 @@
 
   <div class="site-reviews__layout">
     <div class="site-reviews__list" data-review-carousel>
+      {# O JavaScript alterna os cartões presentes nesta página e mantém a paginação do servidor separada. #}
       <div id="review-slides" data-review-slides>
       {% for review in avaliacoes_site %}
         <article class="site-review">
@@ -104,6 +106,7 @@
               action="{% url 'avaliar_site' %}"
               data-session-url="{% url 'sessao_perfil' %}"
               data-user-id="{{ request.user.pk }}">
+          {# O token permite que o Django verifique se o POST partiu de um formulário autorizado. #}
           {% csrf_token %}
 
           {% if avaliacao_site_form.errors %}

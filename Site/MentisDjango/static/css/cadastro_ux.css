@@ -1,3 +1,4 @@
+/* Estiliza o cadastro em etapas, os indicadores de progresso e a tela de confirmação. */
 /* ==========================================================================
    Fluxo guiado de cadastro (Figma 01 a 05) adaptado ao estilo da Mentis
    - Usa as variáveis de tema.css (--page, --surface, --foreground, --accent,
@@ -539,6 +540,7 @@ body {
   color: #fff;
 }
 
+/* Aplica as regras deste bloco somente quando a janela está dentro da largura indicada. */
 @media (max-width: 600px) {
   .wizard-page {
     padding: 32px 18px 48px;
@@ -551,6 +553,7 @@ body {
   }
 }
 
+/* Aplica os ajustes abaixo quando o sistema solicita menos movimento. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

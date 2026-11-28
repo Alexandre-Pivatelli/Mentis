@@ -1,3 +1,4 @@
+/* Estilos do protótipo estático de materiais, incluindo navegação e cartões. */
 /* ========== RESET & VARIÁVEIS ========== */
 :root {
   --purple: #6430D8;
@@ -427,6 +428,7 @@ button {
 }
 
 /* ========== RESPONSIVO ========== */
+/* Aplica as regras deste bloco somente quando a janela está dentro da largura indicada. */
 @media (max-width: 1250px) {
   .materials {
     grid-template-columns: repeat(2, 1fr);
