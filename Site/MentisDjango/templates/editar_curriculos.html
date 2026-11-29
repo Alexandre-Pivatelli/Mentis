@@ -1,0 +1,33 @@
+{% extends 'area_estudante.html' %}
+{% load static %}
+
+{% block title %}Meus currículos · Mentis{% endblock %}
+
+{% block student_content %}
+  <link rel="stylesheet" href="{% static 'css/professor.css' %}">
+
+  <section class="wrap" style="max-width:640px;margin:40px auto;">
+    <div class="eyebrow">Perfil do professor</div>
+    <h1 class="title">Currículos em que você leciona</h1>
+    <p class="profile__role" style="margin:12px 0 24px;">
+      Marque os currículos que combinam com suas aulas. Os alunos encontram você pelo filtro.
+    </p>
+
+    <form method="post" action="{% url 'editar_curriculos' %}">
+      {% csrf_token %}
+      <div class="curriculo-checks">
+        {% for item in form.curriculos %}
+          <label class="curriculo-check">
+            {{ item.tag }}
+            <span><strong>{{ item.choice_label }}</strong></span>
+          </label>
+        {% endfor %}
+      </div>
+
+      <div class="book__actions" style="margin-top:20px;">
+        <button type="submit" class="btn btn--primary">Salvar currículos</button>
+        <a class="btn btn--outline" href="{% url 'professor_detalhe' professor.pk %}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

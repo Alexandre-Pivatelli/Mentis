@@ -1,13 +1,13 @@
 {# Compartilha os campos de busca e seleção de disciplina das listagens. #}
 <form class="directory-filters" method="get">
   <div>
-    <label for="teacher-search">Buscar por nome ou disciplina</label>
+    <label for="teacher-search">Buscar por nome, disciplina ou currículo</label>
     {# A busca atual volta preenchida após o servidor renderizar os resultados. #}
     <input id="teacher-search"
            type="search"
            name="q"
            value="{{ busca }}"
-           placeholder="Quem você procura?"
+           placeholder="Quem você procura? Ex.: Matemática ou ENEM"
            maxlength="200">
   </div>
 
@@ -34,6 +34,11 @@
         <option value="LISTA_EXERCICIOS"{% if tipo_selecionado == 'LISTA_EXERCICIOS' %} selected{% endif %}>Lista de exercícios</option>
       </select>
     </div>
+  {% endif %}
+
+  {# Preserva o currículo escolhido nos chips ao enviar a busca. #}
+  {% if curriculo_selecionado %}
+    <input type="hidden" name="curriculo" value="{{ curriculo_selecionado }}">
   {% endif %}
 
   <button class="directory-action" type="submit">Buscar</button>

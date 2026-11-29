@@ -1,0 +1,17 @@
+{# Filtro por currículo. Parâmetros opcionais: classe_chip, classe_ativo, ancora. #}
+{% if curriculos %}
+<nav class="curriculo-filtro" aria-label="Filtrar por currículo">
+  <span class="curriculo-filtro__rotulo">Currículo</span>
+  <div class="curriculo-filtro__lista">
+    <a class="{{ classe_chip|default:'chip' }}{% if not curriculo_selecionado %} {{ classe_ativo|default:'is-selected' }}{% endif %}"
+       href="?{% if busca %}q={{ busca|urlencode }}{% endif %}{% if busca and disciplina_selecionada %}&amp;{% endif %}{% if disciplina_selecionada %}disciplina={{ disciplina_selecionada }}{% endif %}#{{ ancora|default:'resultados' }}"
+       {% if not curriculo_selecionado %}aria-current="true"{% endif %}>Todos</a>
+    {% for c in curriculos %}
+    <a class="{{ classe_chip|default:'chip' }}{% if curriculo_selecionado == c.pk|stringformat:'s' %} {{ classe_ativo|default:'is-selected' }}{% endif %}"
+       href="?curriculo={{ c.pk }}{% if busca %}&amp;q={{ busca|urlencode }}{% endif %}{% if disciplina_selecionada %}&amp;disciplina={{ disciplina_selecionada }}{% endif %}#{{ ancora|default:'resultados' }}"
+       title="{{ c.nome }}"
+       {% if curriculo_selecionado == c.pk|stringformat:'s' %}aria-current="true"{% endif %}>{{ c.sigla }}</a>
+    {% endfor %}
+  </div>
+</nav>
+{% endif %}

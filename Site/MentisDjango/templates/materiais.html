@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/materiais.css' %}?v=themes-3">
+  <link rel="stylesheet" href="{% static 'css/curriculo.css' %}">
 {% endblock %}
 {% block body_class %}materiais-page{% endblock %}
 {% block content %}
@@ -60,7 +61,7 @@
     </div>
   </section>
 
-  <section class="mat-container mat-biblioteca">
+  <section class="mat-container mat-biblioteca" id="mat-biblioteca">
     <div class="mat-barra">
       <h2 class="mat-titulo">Por professor</h2>
       <div class="mat-busca">
@@ -69,6 +70,9 @@
       </div>
       <button type="button" class="mat-botao mat-botao--contorno" id="mat-limpar" hidden>Limpar filtros</button>
     </div>
+
+    {# Filtro por currículo: recarrega a página com o filtro aplicado no servidor. #}
+    {% include 'includes/curriculo_chips.html' with classe_chip='mat-chip' classe_ativo='is-ativo' ancora='mat-biblioteca' %}
 
     <div class="mat-chips" id="mat-disciplinas" role="group" aria-label="Filtrar por disciplina">
       <button type="button" class="mat-chip is-ativo" data-disciplina="" aria-pressed="true">Todas as disciplinas</button>
@@ -141,9 +145,15 @@
   <section class="mat-container mat-vazio-secao">
     <div class="mat-vazio">
       <span class="mat-vazio__icone" aria-hidden="true">🗂️</span>
-      <h3>Você ainda não tem materiais</h3>
-      <p>Quando um professor compartilhar algum material com você, ele aparece aqui.</p>
-      <a class="mat-botao" href="{% url 'principal' %}">Encontrar professores</a>
+      {% if curriculo_selecionado %}
+        <h3>Nenhum material neste currículo</h3>
+        <p>Você não tem materiais de disciplinas deste currículo. Escolha outro currículo ou veja todos os seus materiais.</p>
+        <a class="mat-botao" href="{% url 'materiais' %}">Ver todos os materiais</a>
+      {% else %}
+        <h3>Você ainda não tem materiais</h3>
+        <p>Quando um professor compartilhar algum material com você, ele aparece aqui.</p>
+        <a class="mat-botao" href="{% url 'principal' %}">Encontrar professores</a>
+      {% endif %}
     </div>
   </section>
 

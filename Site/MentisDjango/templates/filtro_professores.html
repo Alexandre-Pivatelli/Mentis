@@ -32,6 +32,14 @@
         {% endfor %}
       </select>
 
+      <label for="curriculo">Categoria (currículo)</label>
+      <select id="curriculo" name="curriculo">
+        <option value="">Todas as categorias</option>
+          {% for c in curriculos %}
+            <option value="{{ c.pk }}" {% if curriculo_selecionado == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.sigla }} – {{ c.nome }}</option>
+          {% endfor %}
+        </select>
+
       <label for="modalidade">Modalidade</label>
       <select id="modalidade" name="modalidade">
         <option value="">Tanto faz</option>
