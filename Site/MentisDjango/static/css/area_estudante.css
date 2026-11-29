@@ -34,3 +34,37 @@
 @media(prefers-reduced-motion:reduce){.chat-history{scroll-behavior:auto}}
 
 .message{flex-shrink:0}.chat-header,.message-composer{flex-shrink:0}.student-area button.text-button{border:0;background:transparent;padding:0}
+
+/* Barra de navegação da área do estudante e atalhos de seção */
+.student-nav,
+.section-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 8px 0 28px;
+}
+
+.student-nav a,
+.section-links a {
+  color: inherit;
+  font-size: 1.05rem;
+  font-weight: 500;
+  opacity: 0.8;
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+}
+
+.student-nav a:hover,
+.section-links a:hover {
+  opacity: 1;
+}
+
+.student-nav a[aria-current="page"] {
+  opacity: 1;
+  font-weight: 700;
+  border-bottom-color: var(--brand, #6430d8);
+}
+
+.section-links a {
+  font-size: 0.9rem;
+}
