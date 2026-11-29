@@ -1,37 +1,31 @@
-{% extends "base.html" %}
+{% extends "area_estudante.html" %}
 {# Reúne o resumo do estudante, as próximas aulas e as avaliações recentes. #}
 {% load static aluno_extras i18n %}
-{% block page_head %}
-<title>Mentis – Ambiente do aluno</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
+{% block title %}Ambiente do aluno · Mentis{% endblock %}
+
+{% block page_head %}
+  {{ block.super }}
   <link rel="stylesheet" href="{% static 'css/perfil_aluno.css' %}?v=themes-2">
   <link rel="stylesheet" href="{% static 'css/dados.css' %}?v=themes-2">
   <link rel="stylesheet" href="{% static 'css/ambiente_aluno.css' %}?v=themes-2">
 {% endblock %}
-{% block body_class %}{% endblock %}
-{% block content %}
-<!-- HEADER -->
-  
 
-  <main class="page">
+{% block student_content %}
+  {% include "includes/navegacao_aluno.html" with active="ambiente" %}
+
+  <div class="page">
   {% if aluno %}
 
     <!-- ===== CONTEÚDO (lado esquerdo) ===== -->
     <section class="content">
 
-      <!-- Abas: levam para as seções da própria página -->
-      <nav class="tabs" aria-label="Seções do ambiente do aluno">
-        <a class="tab tab--active" href="#sobre">Meu ambiente</a>
-        <a class="tab" href="#agenda">Agenda</a>
-        <a class="tab" href="#avaliar">Avaliar aulas{% if para_avaliar %} ({{ para_avaliar|length }}){% endif %}</a>
-        <a class="tab" href="#avaliacoes">Avaliações</a>
-        <a class="tab" href="{% url 'favoritos_aluno' %}">Favoritos</a>
-        <a class="tab" href="{% url 'mensagens_aluno' %}">Mensagens</a>
-        <a class="tab" href="{% url 'materiais' %}">Materiais</a>
-        <a class="tab" href="{% url 'historico_pagamentos' %}">Pagamentos</a>
+      <!-- Atalhos para as seções desta própria página -->
+      <nav class="section-links" aria-label="Seções desta página">
+        <a href="#sobre">Sobre</a>
+        <a href="#agenda">Próximas aulas</a>
+        <a href="#avaliar">Avaliar aulas{% if para_avaliar %} ({{ para_avaliar|length }}){% endif %}</a>
+        <a href="#avaliacoes">Suas avaliações</a>
       </nav>
 
       <!-- Sobre -->
@@ -41,6 +35,7 @@
       </p>
 
       {% if aluno.usuario.bio %}<p class="about">{{ aluno.usuario.bio|linebreaksbr }}</p>{% endif %}
+
       <!-- Resumo em números -->
       <div class="resumo">
         <div class="resumo__item">
@@ -62,14 +57,13 @@
       <div class="chips">
         {% for disciplina in disciplinas %}
           <a class="chip" href="{% url 'principal' %}?disciplina={{ disciplina.pk }}#resultados">{{ disciplina.nome }}</a>
-        {# O Django usa este trecho quando a coleção do laço está vazia. #}
         {% empty %}
           <p class="vazio">Você ainda não tem aulas. <a href="{% url 'principal' %}#resultados">Encontre um professor</a>.</p>
         {% endfor %}
       </div>
 
       <!-- Agenda -->
-      <h2 class="section-heading" id="agenda">Agenda</h2>
+      <h2 class="section-heading" id="agenda">Próximas aulas</h2>
       <ul class="agenda">
         {% for aula in agenda %}
           <li class="aula">
@@ -144,7 +138,6 @@
     </section>
 
     <!-- ===== CARD DO PERFIL (lado direito) ===== -->
-    {# O Django renderiza aqui o componente compartilhado com os dados disponíveis neste contexto. #}
     {% include 'includes/card_estudante.html' %}
 
   {% else %}
@@ -153,5 +146,5 @@
       <p class="about">Sua conta ainda não possui um perfil de aluno cadastrado.</p>
     </section>
   {% endif %}
-  </main>
+  </div>
 {% endblock %}
