@@ -590,3 +590,40 @@ button:focus-visible {
   gap: 8px 20px;
   margin-top: 6px;
 }
+
+/* Botões do card de agendamento */
+.book__actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.book__actions .btn {
+  width: 100%;
+}
+
+.book__actions form {
+  margin: 0;
+}
+
+.curriculo-checks { display: grid; gap: 10px; }
+
+.curriculo-check {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border: 1px solid var(--line);
+  border-radius: 12px; background: #fff; cursor: pointer;
+}
+
+.curriculo-check input { width: 18px; height: 18px; accent-color: var(--brand); }
+
+.curriculos-perfil { margin-top: 24px; }
+
+.curriculos-lista { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+.curriculos-lista li {
+  padding: 6px 14px; border-radius: 999px;
+  background: var(--brand-soft); color: var(--brand);
+  font-size: 0.85rem; font-weight: 700;
+}
+
+.field-error { color: #b42318; font-size: 0.85rem; margin-top: 6px; }

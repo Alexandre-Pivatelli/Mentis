@@ -1,14 +1,14 @@
 from decimal import Decimal
+import re
 
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, UserCreationForm
 from django.db import transaction
 
-from .models import Aluno, Disciplina, Material, Professor, Usuario, AvaliacaoSite
+from .models import Aluno, AvaliacaoSite, Curriculo, Disciplina, Material, Professor, Usuario
 
 
 class EditarMaterialForm(forms.ModelForm):
-    # Mantém a opção vazia para materiais antigos sem disciplina associada.
     url = forms.URLField(
         label='Link do material', max_length=200,
         widget=forms.URLInput(attrs={'placeholder': 'https://'}),
@@ -57,6 +57,8 @@ class CadastroForm(UserCreationForm):
                            widget=forms.TextInput(attrs={'autocomplete': 'name'}))
     email = forms.EmailField(label='E-mail', max_length=254,
                              widget=forms.EmailInput(attrs={'autocomplete': 'email'}))
+    # Gerado automaticamente a partir do e-mail; o aluno não precisa digitá-lo.
+    username = forms.CharField(required=False, max_length=150, widget=forms.HiddenInput())
     nivel_estudo = forms.ChoiceField(label='Nível de estudo', required=False,
         choices=[('', 'Selecione seu nível de estudo'), *Aluno.NivelEstudo.choices])
     serie = forms.ChoiceField(label='Série ou período', required=False, choices=[
@@ -72,16 +74,18 @@ class CadastroForm(UserCreationForm):
         widget=forms.NumberInput(attrs={'step': '0.01', 'min': '0.01', 'inputmode': 'decimal'}))
     modalidade = forms.ChoiceField(label='Modalidade', required=False, choices=[
         ('', 'Selecione'), ('ONLINE', 'Online'), ('PRESENCIAL', 'Presencial'), ('HIBRIDA', 'Online e presencial')])
-    disciplina_principal = forms.CharField(
-        label='Disciplina principal',
-        max_length=100,
+    curriculos = forms.ModelMultipleChoiceField(
+        queryset=Curriculo.objects.order_by('sigla'),
         required=False,
-        widget=forms.Select(),
+        label='Currículos que você ensina',
+        help_text='Escolha um ou mais: ENEM, Vestibular, IB, AP etc.',
+        widget=forms.CheckboxSelectMultiple,
+    )
+    disciplina_principal = forms.CharField(
+        label='Disciplina principal', max_length=100, required=False, widget=forms.Select(),
     )
     bio = forms.CharField(
-        label='Seu resumo (opcional)',
-        max_length=300,
-        required=False,
+        label='Seu resumo (opcional)', max_length=300, required=False,
         widget=forms.Textarea(attrs={'rows': 4, 'maxlength': '300'}),
     )
 
@@ -89,13 +93,10 @@ class CadastroForm(UserCreationForm):
         model = Usuario
         fields = ('user_type', 'nome', 'foto', 'username', 'email', 'password1', 'password2',
                   'nivel_estudo', 'serie', 'escola', 'formacao', 'disciplina_principal',
-                  'valor_hora', 'modalidade', 'bio')
-        labels = {'username': 'Nome de usuário'}
-        widgets = {'username': forms.TextInput(attrs={'autocomplete': 'username', 'autocapitalize': 'none'})}
+                  'valor_hora', 'modalidade', 'curriculos', 'bio')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['username'].widget.attrs.pop('autofocus', None)
         self.fields['password1'].label = 'Senha'
         self.fields['password1'].help_text = 'Use pelo menos 8 caracteres. Evite senhas comuns.'
         self.fields['password2'].label = 'Confirmar senha'
@@ -103,20 +104,18 @@ class CadastroForm(UserCreationForm):
         for name in ('password1', 'password2'):
             self.fields[name].widget.attrs['autocomplete'] = 'new-password'
 
-        # Popula as opções da disciplina principal a partir do banco (ou lista padrão)
         nomes_banco = list(Disciplina.objects.order_by('nome').values_list('nome', flat=True))
-        nomes_padrao = ['Matemática', 'Português', 'Redação', 'Química', 'Física', 'História', 'Geografia', 'Biologia', 'Inglês']
+        nomes_padrao = ['Matemática', 'Português', 'Redação', 'Química', 'Física', 'História',
+                        'Geografia', 'Biologia', 'Inglês']
         opcoes_disc = nomes_banco if nomes_banco else nomes_padrao
         self.fields['disciplina_principal'].widget.choices = [
             ('', 'Selecione a disciplina'),
             *[(nome, nome) for nome in opcoes_disc],
         ]
 
-        # ===== Exemplos (placeholders) e dicas alinhados ao protótipo do Figma =====
         placeholders = {
             'nome': 'Como você se chama?',
             'email': 'voce@exemplo.com',
-            'username': 'maria.souza',
             'password1': 'Crie uma senha',
             'password2': 'Confirme sua senha',
             'escola': 'Nome da sua escola',
@@ -132,7 +131,6 @@ class CadastroForm(UserCreationForm):
 
         self.fields['nome'].help_text = 'Use o nome pelo qual quer ser reconhecido.'
         self.fields['email'].help_text = 'Seu e-mail será usado para acessar a conta.'
-        self.fields['username'].help_text = 'Sugestão editável. Use letras, números, ponto ou sublinhado.'
         self.fields['escola'].help_text = 'Você pode adicionar ou alterar depois.'
         self.fields['valor_hora'].help_text = 'Informe o valor de uma aula de 60 minutos.'
         self.fields['bio'].help_text = 'O que você quer aprender? Como gosta de estudar?'
@@ -145,13 +143,30 @@ class CadastroForm(UserCreationForm):
             raise forms.ValidationError('Este e-mail já está cadastrado. Entre com sua conta.')
         return email
 
+    def _gerar_username(self, email):
+        '''Cria um nome de usuário único a partir do e-mail, sem caracteres inválidos.'''
+        base = re.sub(r'[^\w.+-]', '', (email or '').split('@')[0])[:140] or 'usuario'
+        candidato, n = base, 1
+        while Usuario.objects.filter(username=candidato).exists():
+            n += 1
+            candidato = f'{base}{n}'
+        return candidato
+
     def clean(self):
         data = super().clean()
-        if data.get('user_type') == 'professor':
+        tipo = data.get('user_type')
+
+        if not data.get('username'):
+            data['username'] = self._gerar_username(data.get('email'))
+
+        if tipo == 'professor':
             for field in ('formacao', 'valor_hora', 'modalidade'):
                 if not data.get(field) and field not in self.errors:
                     self.add_error(field, 'Preencha este campo para criar seu perfil de professor.')
-        if data.get('user_type') == 'estudante':
+            if not data.get('curriculos') and 'curriculos' not in self.errors:
+                self.add_error('curriculos', 'Escolha pelo menos um currículo que você ensina.')
+
+        if tipo == 'estudante':
             for field in ('nivel_estudo', 'serie'):
                 if not data.get(field) and field not in self.errors:
                     self.add_error(field, 'Selecione este campo para criar seu perfil de estudante.')
@@ -183,6 +198,7 @@ class CadastroForm(UserCreationForm):
             if nome_disc:
                 disciplina, _ = Disciplina.objects.get_or_create(nome=nome_disc)
                 professor.disciplinas.add(disciplina)
+            professor.curriculos.set(self.cleaned_data.get('curriculos') or [])
         else:
             Aluno.objects.create(
                 usuario=user,
@@ -276,3 +292,17 @@ class AvaliacaoSiteForm(forms.ModelForm):
     class Meta:
         model = AvaliacaoSite
         fields = ('nota', 'comentario')
+
+
+class CurriculosProfessorForm(forms.ModelForm):
+    curriculos = forms.ModelMultipleChoiceField(
+        queryset=Curriculo.objects.order_by('sigla'),
+        required=False,
+        label='Currículos em que você leciona',
+        help_text='Escolha um ou mais: ENEM, Vestibular, IB, AP etc.',
+        widget=forms.CheckboxSelectMultiple,
+    )
+
+    class Meta:
+        model = Professor
+        fields = ('curriculos',)

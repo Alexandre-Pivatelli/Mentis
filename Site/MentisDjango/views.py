@@ -18,8 +18,9 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from .auth_limits import permitir_tentativa
-from .forms import AvaliacaoSiteForm, CadastroForm, EditarMaterialForm, EditarPerfilForm, LoginForm, RedefinirSenhaForm
-from .models import (Aluno, Assinatura, Aula, Avaliacao, AvaliacaoSite, Disciplina,
+from .forms import (AvaliacaoSiteForm, CadastroForm, CurriculosProfessorForm, EditarMaterialForm,
+                    EditarPerfilForm, LoginForm, RedefinirSenhaForm)
+from .models import (Aluno, Assinatura, Aula, Avaliacao, AvaliacaoSite, Curriculo, Disciplina,
                      Favorito, Material, Professor, StatusAula, TipoMaterial, Usuario)
 from .painel_resumo import resumo_professor
 
@@ -27,6 +28,23 @@ from .painel_resumo import resumo_professor
 DIAS = [(0, 'Segunda'), (1, 'Terça'), (2, 'Quarta'), (3, 'Quinta'),
         (4, 'Sexta'), (5, 'Sábado'), (6, 'Domingo')]
 
+DIAS_NOMES = dict(DIAS)
+
+def pk_valido(valor):
+    '''Devolve o id como texto se for um inteiro válido; senão, texto vazio.'''
+    valor = (valor or '').strip()
+    if (valor.isascii() and valor.isdecimal() and len(valor) <= 19
+            and 0 < int(valor) <= 9223372036854775807):
+        return str(int(valor))
+    return ''
+
+
+def aplicar_filtro_disciplina_curriculo(queryset, disciplina, curriculo):
+    if disciplina:
+        queryset = queryset.filter(disciplinas__pk=int(disciplina)).distinct()
+    if curriculo:
+        queryset = queryset.filter(curriculos__pk=int(curriculo)).distinct()
+    return queryset
 
 def professores_queryset(usuario=None):
     favorito = (Exists(Favorito.objects.filter(aluno_id=usuario.pk, professor_id=OuterRef('pk')))
@@ -181,13 +199,21 @@ def professor_view(request, pk=None):
     avaliacoes = Avaliacao.objects.filter(aula__professor=professor).select_related(
         'aula__aluno__usuario', 'aula__disciplina').order_by('-data', '-pk')
     eh_dono = request.user.is_authenticated and request.user.pk == professor.usuario_id
+    disponibilidades = [
+        {
+            'dia': DIAS_NOMES.get(d.dia_semana, str(d.dia_semana)),
+            'inicio': d.hora_inicio,
+            'fim': d.hora_fim,
+        }
+        for d in professor.disponibilidades.order_by('dia_semana', 'hora_inicio')
+    ]
     return render(request, 'professor.html', {
         'professor': professor,
         'eh_dono': eh_dono,
         'tem_acesso_materiais': pode_ver_materiais(request.user, professor),
         'materiais': professor.materiais.select_related('disciplina').order_by('-data_publicacao')[:12],
         'avaliacoes': avaliacoes[:10],
-        'disponibilidades': professor.disponibilidades.order_by('dia_semana', 'hora_inicio'),
+        'disponibilidades': disponibilidades,
     })
 
 
@@ -594,3 +620,18 @@ def assinatura_professor_view(request, pk):
         'tem_acesso': tem_acesso,
         'materiais': materiais,
     })
+
+@never_cache
+@login_required(login_url='login')
+@require_http_methods(['GET', 'POST'])
+def editar_curriculos_view(request):
+    professor = _professor_logado(request)
+    if professor is None:
+        return HttpResponseForbidden('Esta área é só para professores.')
+    form = CurriculosProfessorForm(
+        request.POST if request.method == 'POST' else None, instance=professor)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Currículos atualizados.')
+        return redirect('professor_detalhe', pk=professor.pk)
+    return render(request, 'editar_curriculos.html', {'form': form, 'professor': professor})

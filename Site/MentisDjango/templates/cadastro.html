@@ -14,20 +14,23 @@
 {% block content %}
 {% firstof form.data.user_type form.initial.user_type 'estudante' as tipo_atual %}
 
+
 <main class="wizard-page">
   <section class="wizard-shell" aria-label="Cadastro guiado">
 
-    {# As etapas fazem parte do mesmo formulário para enviar os dados em um único POST. #}
     <form class="wizard-form register-form"
           method="post"
           enctype="multipart/form-data"
           action="{% url 'cadastro' %}"
           data-has-errors="{% if form.errors %}true{% else %}false{% endif %}"
+          data-error-step="{% if form.nome.errors or form.email.errors or form.password1.errors or form.password2.errors %}2{% elif form.nivel_estudo.errors or form.serie.errors or form.escola.errors or form.formacao.errors or form.valor_hora.errors or form.modalidade.errors or form.disciplina_principal.errors %}3{% elif form.bio.errors or form.foto.errors or form.username.errors %}4{% endif %}"
           data-initial-role="{% if request.GET.tipo == 'professor' %}professor{% endif %}"
           novalidate>
       {% csrf_token %}
       <input type="hidden" name="user_type" id="userTypeInput" value="{{ tipo_atual }}">
       <input type="hidden" name="wizard_mode" value="1">
+      {# Preenchido pelo formulário a partir do e-mail; o aluno não vê este campo. #}
+      {{ form.username }}
 
       <!-- Barra de topo do fluxo (botão Voltar + indicador de progresso discreto) -->
       <div class="wizard-topbar" id="wizardTopbar" hidden>
@@ -46,15 +49,25 @@
         </div>
       </div>
 
+      {# Lista todos os erros, inclusive os de campos que estão em outras etapas. #}
       {% if form.errors %}
         <div class="form-errors" role="alert" tabindex="-1" data-error-summary>
-          Confira os campos destacados abaixo para concluir seu cadastro.
-          {{ form.non_field_errors }}
+          <p>Confira os campos destacados abaixo para concluir seu cadastro.</p>
+          <ul class="form-errors__lista">
+            {% for erro in form.non_field_errors %}
+              <li>{{ erro }}</li>
+            {% endfor %}
+            {% for field in form %}
+              {% for erro in field.errors %}
+                <li><strong>{{ field.label }}:</strong> {{ erro }}</li>
+              {% endfor %}
+            {% endfor %}
+          </ul>
         </div>
       {% endif %}
 
       <!-- ===================================================================
-           ETAPA 1 — Como você quer usar a Mentis? (01 do Figma)
+           ETAPA 1 — Como você quer usar a Mentis?
            =================================================================== -->
       <section class="wizard-step" data-wizard-step="1" aria-labelledby="step1Title">
         <header class="wizard-header">
@@ -63,7 +76,6 @@
         </header>
 
         <div class="role-cards" role="group" aria-label="Tipo de conta">
-          <!-- Card: Quero aprender -->
           <button type="button"
                   id="btnEstudante"
                   class="role-card{% if tipo_atual != 'professor' %} active{% endif %}"
@@ -88,7 +100,6 @@
             </span>
           </button>
 
-          <!-- Card: Quero ensinar -->
           <button type="button"
                   id="btnProfessor"
                   class="role-card{% if tipo_atual == 'professor' %} active{% endif %}"
@@ -118,9 +129,8 @@
       </section>
 
       <!-- ===================================================================
-           ETAPA 2 — Sua conta (02A e 02P do Figma)
+           ETAPA 2 — Sua conta
            =================================================================== -->
-      {# O script usa data-wizard-step para localizar a etapa e alternar o atributo hidden. #}
       <section class="wizard-step" data-wizard-step="2" aria-labelledby="step2Title" hidden>
         <header class="wizard-header">
           <h1 class="wizard-title" id="step2Title">Vamos começar pelo básico.</h1>
@@ -141,8 +151,6 @@
           {% include 'includes/form_field.html' with field=form.email %}
           {% include 'includes/form_field.html' with field=form.password1 %}
 
-          <!-- Campo de confirmação de senha: fica sincronizado no modo guiado
-               e visível caso o usuário navegue sem JavaScript -->
           <div class="confirm-password-group" data-confirm-password-group>
             {% include 'includes/form_field.html' with field=form.password2 %}
           </div>
@@ -154,7 +162,7 @@
       </section>
 
       <!-- ===================================================================
-           ETAPA 3 — Seus estudos (03A) / Seu ensino (03P)
+           ETAPA 3 — Seus estudos / Seu ensino
            =================================================================== -->
       <section class="wizard-step" data-wizard-step="3" aria-labelledby="step3Title" hidden>
         <header class="wizard-header">
@@ -180,7 +188,6 @@
           </p>
         </header>
 
-        <!-- Campos do Estudante (03A) -->
         <fieldset class="profile-fields wizard-fieldset" data-profile="estudante"{% if tipo_atual == 'professor' %} hidden{% endif %}>
           <legend class="sr-only">Dados do estudante</legend>
           {% include 'includes/form_field.html' with field=form.nivel_estudo %}
@@ -189,7 +196,6 @@
           <p class="wizard-footnote">A série é apresentada de acordo com o nível escolhido.</p>
         </fieldset>
 
-        <!-- Campos do Professor (03P) -->
         <div data-profile="professor"{% if tipo_atual != 'professor' %} hidden{% endif %}>
           {% include 'includes/campos_professor.html' %}
         </div>
@@ -198,7 +204,7 @@
       </section>
 
       <!-- ===================================================================
-           ETAPA 4 — Um pouco sobre você (04A) / Sua apresentação (04P)
+           ETAPA 4 — Um pouco sobre você / Sua apresentação
            =================================================================== -->
       <section class="wizard-step" data-wizard-step="4" aria-labelledby="step4Title" hidden>
         <header class="wizard-header">
@@ -226,8 +232,6 @@
         </header>
 
         <div class="wizard-fields">
-          {% include 'includes/form_field.html' with field=form.username %}
-
           <div class="bio-field-wrapper">
             {% include 'includes/form_field.html' with field=form.bio %}
             <span class="char-counter" id="bioCharCounter" aria-live="polite">0 / 300</span>
@@ -259,4 +263,23 @@
 
   </section>
 </main>
+
+{# Se o envio falhou, abre a etapa que contém o erro, em vez de deixar o aluno em uma etapa sem erro. #}
+<script>
+  window.addEventListener('load', function () {
+    var form = document.querySelector('.register-form');
+    if (!form) return;
+    var etapa = form.dataset.errorStep;
+    if (!etapa) return;
+
+    document.querySelectorAll('[data-wizard-step]').forEach(function (secao) {
+      secao.hidden = secao.dataset.wizardStep !== etapa;
+    });
+    var topbar = document.getElementById('wizardTopbar');
+    if (topbar) topbar.hidden = false;
+
+    var resumo = document.querySelector('[data-error-summary]');
+    if (resumo) resumo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+</script>
 {% endblock %}

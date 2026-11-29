@@ -94,6 +94,9 @@ class Professor(models.Model):
     modalidade = models.CharField(max_length=50)
     verificado = models.BooleanField(default=False)
     disciplinas = models.ManyToManyField(Disciplina, related_name='professores')  # leciona * — *
+    curriculos = models.ManyToManyField(
+    'Curriculo', related_name='professores', blank=True,
+    verbose_name='Currículos em que leciona')
     # Plano de assinatura dos materiais (preço mensal e chave PIX para o pagamento).
     valor_assinatura = models.DecimalField('Valor da assinatura (R$/mês)', max_digits=8, decimal_places=2,
                                            null=True, blank=True,
@@ -248,3 +251,17 @@ class Assinatura(models.Model):
 
     def __str__(self):
         return f'{self.aluno} → {self.professor} ({self.get_status_display()})'
+
+class Curriculo(models.Model):
+    sigla = models.CharField(max_length=20, unique=True)   # ex.: ENEM, IB, AP
+    nome = models.CharField(max_length=80)
+    disciplinas = models.ManyToManyField(
+        'Disciplina', related_name='curriculos', blank=True)
+
+    class Meta:
+        ordering = ['sigla']
+        verbose_name = 'currículo'
+        verbose_name_plural = 'currículos'
+
+    def __str__(self):
+        return self.sigla

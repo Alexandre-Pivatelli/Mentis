@@ -1,7 +1,9 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.forms import UserChangeForm, AdminUserCreationForm
+
 from . import models
+from .models import Assinatura, Curriculo
 
 
 class UsuarioCreationForm(AdminUserCreationForm):
@@ -31,12 +33,16 @@ for m in [models.Responsavel, models.Aluno, models.Professor,
           models.Pagamento, models.Avaliacao, models.Material]:
     admin.site.register(m)
 
-from django.contrib import admin
-from .models import Assinatura
-
 
 @admin.register(Assinatura)
 class AssinaturaAdmin(admin.ModelAdmin):
     list_display = ('aluno', 'professor', 'status', 'criado_em')
     list_filter = ('status',)
     list_editable = ('status',)
+
+
+@admin.register(Curriculo)
+class CurriculoAdmin(admin.ModelAdmin):
+    list_display = ('sigla', 'nome')
+    search_fields = ('sigla', 'nome')
+    filter_horizontal = ('disciplinas',)

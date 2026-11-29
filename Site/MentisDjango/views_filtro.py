@@ -1,11 +1,13 @@
+#Views_Filtro
 from datetime import time
 from decimal import Decimal, InvalidOperation
 
 from django.db.models import Q
 from django.shortcuts import render
 
-from .models import Disciplina, Disponibilidade
-from .views import identificar, professores_queryset
+from .models import Curriculo, Disciplina, Disponibilidade
+from .views import (aplicar_filtro_disciplina_curriculo, identificar,
+                    pk_valido, professores_queryset)
 
 # 0 = segunda ... 6 = domingo, como no banco.
 DIAS_DA_SEMANA = [('0', 'Segunda-feira'), ('1', 'Terça-feira'), ('2', 'Quarta-feira'),
@@ -36,8 +38,9 @@ def filtro_professores(request):
     '''
     Lista os professores aplicando os filtros escolhidos no formulário.
     '''
-    busca = request.GET.get('q', '').strip()
-    disciplina = request.GET.get('disciplina', '')
+    busca = request.GET.get('q', '').strip()[:200]
+    disciplina = pk_valido(request.GET.get('disciplina', ''))
+    curriculo = pk_valido(request.GET.get('curriculo', ''))
     modalidade = request.GET.get('modalidade', '')
     preco_min = request.GET.get('preco_min', '')
     preco_max = request.GET.get('preco_max', '')
@@ -49,15 +52,16 @@ def filtro_professores(request):
 
     professores = professores_queryset(request.user)
 
-    # Nome ou disciplina
+    # Nome, disciplina ou sigla de currículo (ex.: "ENEM")
     if busca:
         professores = professores.filter(
-            Q(usuario__nome__icontains=busca) | Q(disciplinas__nome__icontains=busca)
+         Q(usuario__nome__icontains=busca)
+         | Q(disciplinas__nome__icontains=busca)
+         | Q(curriculos__sigla__iexact=busca)
         ).distinct()
 
-    # Disciplina
-    if disciplina.isdecimal() and len(disciplina) < 10:
-        professores = professores.filter(disciplinas__pk=disciplina)
+    # Disciplina e currículo: aplicados juntos, para valerem para a mesma disciplina
+    professores = aplicar_filtro_disciplina_curriculo(professores, disciplina, curriculo)
 
     # Modalidade (HIBRIDA entra nas duas)
     if modalidade == 'ONLINE':
@@ -68,10 +72,10 @@ def filtro_professores(request):
     # Faixa de preço
     preco = texto_para_preco(preco_min)
     if preco is not None:
-        professores = professores.filter(valor_hora__gte=preco)    # gte = maior ou igual
+        professores = professores.filter(valor_hora__gte=preco)
     preco = texto_para_preco(preco_max)
     if preco is not None:
-        professores = professores.filter(valor_hora__lte=preco)    # lte = menor ou igual
+        professores = professores.filter(valor_hora__lte=preco)
 
     # Dia e período: busca os horários que servem e depois os professores donos deles
     if dia in dict(DIAS_DA_SEMANA) or periodo in PERIODOS:
@@ -80,7 +84,7 @@ def filtro_professores(request):
             horarios = horarios.filter(dia_semana=dia)
         if periodo in PERIODOS:
             comeco, fim = PERIODOS[periodo]
-            horarios = horarios.filter(hora_inicio__lt=fim, hora_fim__gt=comeco)    # lt = menor, gt = maior
+            horarios = horarios.filter(hora_inicio__lt=fim, hora_fim__gt=comeco)
         professores = professores.filter(pk__in=horarios.values('professor'))
 
     # Nota mínima
@@ -95,7 +99,7 @@ def filtro_professores(request):
     if ordem == 'menor_preco':
         professores = professores.order_by('valor_hora')
     elif ordem == 'maior_preco':
-        professores = professores.order_by('-valor_hora')    # "-" = do maior para o menor
+        professores = professores.order_by('-valor_hora')
     elif ordem == 'melhor_nota':
         professores = professores.order_by('-nota_media')
     else:
@@ -108,6 +112,8 @@ def filtro_professores(request):
     contexto = {
         'professores': professores,
         'disciplinas': Disciplina.objects.order_by('nome'),
+        'curriculos': Curriculo.objects.order_by('sigla'),
+        'curriculo_selecionado': curriculo,
         'dias_da_semana': DIAS_DA_SEMANA,
         'filtros': request.GET,    # mantém o formulário preenchido
         'ordem': ordem,
