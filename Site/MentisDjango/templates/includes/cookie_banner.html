@@ -1,0 +1,68 @@
+{# Banner de consentimento de cookies e modal de preferências granulares (LGPD). #}
+<aside class="cookie-banner" id="cookieBanner" role="region" aria-label="Aviso de cookies" hidden>
+  <div class="cookie-banner__content">
+    <div class="cookie-banner__text">
+      <strong>Privacidade e Cookies</strong>
+      <p>
+        Usamos cookies estritamente necessários para o funcionamento do site. Cookies analíticos e de personalização só são ativados com o seu consentimento.
+        <a href="{% url 'politica_privacidade' %}">Ler Política de Privacidade</a>.
+      </p>
+    </div>
+    <div class="cookie-banner__actions">
+      <button type="button" class="cookie-btn cookie-btn--equal" id="cookieAcceptAll">Aceitar todos</button>
+      <button type="button" class="cookie-btn cookie-btn--equal" id="cookieRejectAll">Rejeitar não essenciais</button>
+      <button type="button" class="cookie-btn cookie-btn--ghost" id="cookieOpenPrefs">Configurar</button>
+    </div>
+  </div>
+</aside>
+
+<div class="cookie-modal" id="cookieModal" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle" hidden>
+  <div class="cookie-modal__backdrop" data-close-cookie-modal></div>
+  <div class="cookie-modal__dialog">
+    <header class="cookie-modal__header">
+      <h2 id="cookieModalTitle">Preferências de Cookies</h2>
+      <button type="button" class="cookie-modal__close" data-close-cookie-modal aria-label="Fechar">×</button>
+    </header>
+    <p class="cookie-modal__intro">
+      Escolha quais categorias de cookies você autoriza. Você pode alterar ou revogar sua decisão a qualquer momento pelo rodapé do site.
+    </p>
+
+    <div class="cookie-category">
+      <div>
+        <strong>Estritamente necessários</strong>
+        <p>Essenciais para autenticação, segurança (CSRF) e funcionamento básico do site. Sempre ativos.</p>
+      </div>
+      <label class="cookie-switch">
+        <input type="checkbox" checked disabled>
+        <span>Sempre ativo</span>
+      </label>
+    </div>
+
+    <div class="cookie-category">
+      <div>
+        <strong>Analíticos</strong>
+        <p>Ajudam a entender como a plataforma é utilizada para melhorar páginas e recursos.</p>
+      </div>
+      <label class="cookie-switch">
+        <input type="checkbox" id="cookieOptAnalytics">
+        <span>Permitir</span>
+      </label>
+    </div>
+
+    <div class="cookie-category">
+      <div>
+        <strong>Personalização</strong>
+        <p>Lembram suas preferências visuais e recomendações de disciplinas.</p>
+      </div>
+      <label class="cookie-switch">
+        <input type="checkbox" id="cookieOptPersonalization">
+        <span>Permitir</span>
+      </label>
+    </div>
+
+    <footer class="cookie-modal__footer">
+      <button type="button" class="cookie-btn cookie-btn--equal" id="cookieModalReject">Rejeitar não essenciais</button>
+      <button type="button" class="cookie-btn cookie-btn--equal" id="cookieModalSave">Salvar preferências</button>
+    </footer>
+  </div>
+</div>

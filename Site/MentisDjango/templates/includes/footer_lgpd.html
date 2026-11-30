@@ -1,0 +1,13 @@
+{# Rodapé compartilhado com acesso permanente à Política de Privacidade, Gestão de Cookies e DPO (LGPD). #}
+<footer class="lgpd-footer" aria-label="Informações legais e privacidade">
+  <div class="lgpd-footer__inner">
+    <p class="lgpd-footer__copy">© Mentis · Plataforma de aulas particulares</p>
+    <nav class="lgpd-footer__links" aria-label="Links de privacidade e LGPD">
+      <a href="{% url 'politica_privacidade' %}">Política de Privacidade</a>
+      <span aria-hidden="true">·</span>
+      <button type="button" class="lgpd-footer__btn" data-open-cookie-modal>Gerenciar Cookies</button>
+      <span aria-hidden="true">·</span>
+      <a href="{% url 'politica_privacidade' %}#dpo">Encarregado de Dados (DPO): dpo@mentis.com.br</a>
+    </nav>
+  </div>
+</footer>

@@ -39,6 +39,7 @@ urlpatterns = [
     path('aula/<int:pk>/avaliar/', avaliar_aula_view, name='avaliar_aula'),
     path('materiais/', views.materiais_view, name='materiais'),
     path('sobre/', views.sobre_view, name='sobre'),
+    path('privacidade/', views.politica_privacidade_view, name='politica_privacidade'),
 
     # Painel do professor
     path('painel/professor/', views.painel_professor_view, name='painel_professor'),

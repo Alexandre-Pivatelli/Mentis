@@ -2,6 +2,9 @@
 // Animações compartilhadas pela página principal e pela página de informações.
 // Sem JavaScript ou suporte às APIs, todo o conteúdo continua visível.
 (() => {
+  if (window.__mentisMovimentoLoaded) return;
+  window.__mentisMovimentoLoaded = true;
+
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   // Encerra o script cedo quando o sistema pede movimento reduzido ou a API de animação não existe.
   if (reducedMotion.matches || !Element.prototype.animate) return;
@@ -84,6 +87,7 @@
         });
       }
       revealOnScroll('.how .step');
+      revealOnScroll('.cta', 120);
     }
 
     if (document.body.classList.contains('sobre-page')) {
@@ -93,6 +97,33 @@
       revealOnScroll('.sobre-publicos .sobre-publico');
       revealOnScroll('.sobre-passos .sobre-passo');
       revealOnScroll('.sobre-galeria .sobre-foto', 180);
+    }
+
+    if (document.body.classList.contains('materiais-page')) {
+      document.querySelectorAll('.mat-badge, .mat-hero__titulo, .mat-hero__texto, .mat-resumo__item')
+        .forEach((element, index) => reveal(element, { from: 'translateY(20px)', duration: 650, delay: index * 110 }));
+      revealOnScroll('.mat-recentes__lista .mat-recente', 140);
+      revealOnScroll('.mat-card', 100);
+    }
+
+    if (document.body.classList.contains('privacidade-page')) {
+      document.querySelectorAll('.lgpd-badge, .lgpd-hero h1, .lgpd-hero__sub')
+        .forEach((element, index) => reveal(element, { from: 'translateY(18px)', duration: 600, delay: index * 100 }));
+      revealOnScroll('.lgpd-card', 110);
+    }
+
+    const teacherDirectory = document.querySelector('.teacher-directory');
+    if (teacherDirectory) {
+      const heading = teacherDirectory.querySelector('.directory-heading');
+      if (heading) reveal(heading, { from: 'translateY(18px)', duration: 600 });
+      revealOnScroll('.teacher-grid > *', 100);
+    }
+
+    const loginFormSection = document.querySelector('.register-section');
+    const loginBrandSection = document.querySelector('.brand-section');
+    if (loginFormSection && loginBrandSection) {
+      reveal(loginFormSection, { from: 'translateX(-22px)', duration: 650 });
+      reveal(loginBrandSection, { from: 'translateX(22px)', duration: 650, delay: 90 });
     }
   } catch (error) {
     // Uma falha na animação nunca deve deixar o conteúdo invisível.

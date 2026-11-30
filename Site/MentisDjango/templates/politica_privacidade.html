@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{# Política de Privacidade e Divulgação do Encarregado de Dados (DPO) conforme a LGPD (Lei nº 13.709/2018). #}
+{% load static %}
+
+{% block page_head %}
+  <title>Mentis – Política de Privacidade e LGPD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block body_class %}privacidade-page{% endblock %}
+
+{% block content %}
+<main class="lgpd-page" id="conteudo" tabindex="-1">
+  <section class="lgpd-hero">
+    <div class="lgpd-container">
+      <span class="lgpd-badge">LGPD · Lei nº 13.709/2018</span>
+      <h1>Política de Privacidade</h1>
+      <p class="lgpd-hero__sub">
+        Explicamos de forma simples e transparente como a <strong>Mentis</strong> coleta, utiliza, armazena e protege os seus dados pessoais.
+      </p>
+      <p class="lgpd-hero__meta">Última atualização: Novembro de 2026</p>
+    </div>
+  </section>
+
+  <div class="lgpd-container lgpd-content">
+    <article class="lgpd-card">
+      <h2>1. Quais dados coletamos</h2>
+      <p>Coletamos apenas os dados necessários para conectar alunos e professores na plataforma:</p>
+      <ul>
+        <li><strong>Dados fornecidos diretamente por você:</strong> nome completo, e-mail, senha (armazenada com hash seguro), foto de perfil (opcional), informações escolares (para alunos) ou formação, disciplinas, bio e valor/hora (para professores), além de agendamentos, mensagens e avaliações.</li>
+        <li><strong>Dados coletados indiretamente:</strong> cookies estritamente necessários para manter sua sessão ativa e proteger formulários (CSRF), e — somente mediante seu consentimento prévio — cookies de preferências e análise de uso.</li>
+      </ul>
+    </article>
+
+    <article class="lgpd-card">
+      <h2>2. Para que usamos seus dados (Finalidades)</h2>
+      <ul>
+        <li>Criar e gerenciar sua conta de aluno ou professor;</li>
+        <li>Permitir a busca de professores, agendamento de aulas, troca de mensagens e acesso a materiais de estudo;</li>
+        <li>Garantir a segurança da plataforma, prevenir fraudes e cumprir obrigações legais;</li>
+        <li>Melhorar a experiência de navegação e lembrar suas preferências (como tema claro/escuro).</li>
+      </ul>
+    </article>
+
+    <article class="lgpd-card">
+      <h2>3. Bases Legais (Arts. 7º e 11 da LGPD)</h2>
+      <ul>
+        <li><strong>Execução de contrato:</strong> para viabilizar seu cadastro, agendamentos, aulas e acesso aos materiais;</li>
+        <li><strong>Cumprimento de obrigação legal:</strong> guarda de registros de acesso e atendimento a requisições legais;</li>
+        <li><strong>Consentimento:</strong> para o uso de cookies não essenciais (analíticos e de personalização), podendo ser revogado a qualquer momento;</li>
+        <li><strong>Legítimo interesse:</strong> ações de segurança, prevenção a abusos e melhoria contínua do serviço.</li>
+      </ul>
+    </article>
+
+    <article class="lgpd-card">
+      <h2>4. Retenção e Descarte dos Dados</h2>
+      <p>
+        Seus dados pessoais são mantidos apenas pelo tempo necessário para cumprir as finalidades informadas ou obrigações legais aplicáveis. Ao solicitar a exclusão da sua conta, os dados pessoais serão eliminados ou anonimizados, ressalvadas as hipóteses legais de guarda obrigatória.
+      </p>
+    </article>
+
+    <article class="lgpd-card">
+      <h2>5. Compartilhamento e Transferência Internacional</h2>
+      <p>
+        Não vendemos seus dados pessoais. O compartilhamento ocorre apenas com fornecedores essenciais à operação técnica da plataforma (como hospedagem e infraestrutura), sempre sob cláusulas de confidencialidade e proteção de dados. Caso algum serviço utilize servidores fora do Brasil, adotamos garantias compatíveis com a LGPD e a Resolução CD/ANPD nº 19/2024.
+      </p>
+    </article>
+
+    <article class="lgpd-card">
+      <h2>6. Seus Direitos como Titular (Art. 18 da LGPD)</h2>
+      <p>Você pode solicitar gratuitamente, a qualquer momento:</p>
+      <ul>
+        <li>Confirmação da existência de tratamento e acesso aos seus dados;</li>
+        <li>Correção de dados incompletos, inexatos ou desatualizados;</li>
+        <li>Anonimização, bloqueio ou eliminação de dados desnecessários ou excessivos;</li>
+        <li>Portabilidade dos dados e informações sobre compartilhamento;</li>
+        <li>Revogação do consentimento (inclusive <button type="button" class="lgpd-inline-btn" data-open-cookie-modal>gerenciando suas preferências de cookies</button>).</li>
+      </ul>
+    </article>
+
+    <article class="lgpd-card lgpd-card--dpo" id="dpo">
+      <h2>7. Encarregado pelo Tratamento de Dados Pessoais — DPO (Art. 41)</h2>
+      <p>
+        Em conformidade com o Art. 41 da LGPD e a Resolução CD/ANPD nº 18/2024, disponibilizamos os dados públicos do nosso Encarregado de Dados (DPO), responsável por atender titulares e a Autoridade Nacional de Proteção de Dados (ANPD):
+      </p>
+      <div class="lgpd-dpo-box">
+        <p><strong>Encarregado (DPO):</strong> Equipe de Privacidade e Proteção de Dados — Mentis (PUC-Rio)</p>
+        <p><strong>E-mail de contato:</strong> <a href="mailto:dpo@mentis.com.br">dpo@mentis.com.br</a></p>
+        <p><strong>Prazo de resposta:</strong> Imediato em formato simplificado ou em até 15 dias para declaração completa.</p>
+      </div>
+    </article>
+  </div>
+</main>
+{% endblock %}

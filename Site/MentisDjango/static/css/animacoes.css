@@ -1,0 +1,91 @@
+/* Animações sutis e micro-interações compartilhadas entre as páginas da Mentis */
+
+/* Elevação suave em cartões e botões */
+.card,
+.teacher-card,
+.mat-card,
+.mat-recente,
+.lgpd-card,
+.role-card,
+.sobre-destaque {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card:hover,
+.teacher-card:hover,
+.mat-card:hover,
+.mat-recente:hover,
+.sobre-destaque:hover {
+  transform: translateY(-4px);
+}
+
+.btn,
+.submit-btn,
+.sobre-botao,
+.directory-action {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.btn:hover,
+.submit-btn:hover,
+.sobre-botao:hover,
+.directory-action:hover {
+  transform: translateY(-2px);
+}
+
+.btn:active,
+.submit-btn:active,
+.sobre-botao:active {
+  transform: translateY(0);
+}
+
+/* Flutuação suave no logo da página de login */
+.big-logo-img {
+  animation: mentisFloat 4.5s ease-in-out infinite;
+}
+
+/* Entrada suave para etapas do cadastro */
+.wizard-step:not([hidden]) {
+  animation: mentisFadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes mentisFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes mentisFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Respeita a preferência de movimento reduzido do sistema */
+@media (prefers-reduced-motion: reduce) {
+  .big-logo-img,
+  .wizard-step:not([hidden]) {
+    animation: none;
+  }
+
+  .card:hover,
+  .teacher-card:hover,
+  .mat-card:hover,
+  .mat-recente:hover,
+  .sobre-destaque:hover,
+  .btn:hover,
+  .submit-btn:hover,
+  .sobre-botao:hover,
+  .directory-action:hover {
+    transform: none;
+  }
+}
