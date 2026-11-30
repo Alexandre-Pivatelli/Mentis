@@ -9,16 +9,23 @@
 
     <link rel="stylesheet" href="{% static 'css/header.css' %}?v=themes-2">
     <link rel="stylesheet" href="{% static 'css/fotos_perfil.css' %}?v=themes-2">
+    <link rel="stylesheet" href="{% static 'css/animacoes.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'css/lgpd.css' %}?v=1">
 
     {# Cada tela pode declarar título, estilos e scripts próprios neste ponto. #}
     {% block page_head %}{% endblock %}
 
     {% include 'includes/tema.html' %}
+    <script src="{% static 'js/movimento.js' %}?v=3" defer></script>
+    <script src="{% static 'js/lgpd_cookies.js' %}?v=1" defer></script>
   </head>
   <body class="{% block body_class %}{% endblock %}">
     {% include 'includes/header.html' %}
 
     {# O conteúdo específico entra depois do cabeçalho compartilhado. #}
     {% block content %}{% endblock %}
+
+    {% include 'includes/footer_lgpd.html' %}
+    {% include 'includes/cookie_banner.html' %}
   </body>
 </html>

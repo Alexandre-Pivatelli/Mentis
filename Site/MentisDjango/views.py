@@ -635,3 +635,8 @@ def editar_curriculos_view(request):
         messages.success(request, 'Currículos atualizados.')
         return redirect('professor_detalhe', pk=professor.pk)
     return render(request, 'editar_curriculos.html', {'form': form, 'professor': professor})
+
+
+@require_GET
+def politica_privacidade_view(request):
+    return render(request, 'politica_privacidade.html')
